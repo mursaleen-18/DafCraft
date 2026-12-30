@@ -4,6 +4,13 @@
 /build
 /tmp
 
+# Nested application output and dependencies
+**/node_modules/
+**/dist/
+**/coverage/
+**/.angular/
+**/*.tsbuildinfo
+
 # Logs
 logs
 *.log
