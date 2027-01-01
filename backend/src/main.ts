@@ -1,10 +1,31 @@
-import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app.module.js';
+import { NestFactory } from "@nestjs/core";
+import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
+import { ValidationPipe } from "@nestjs/common";
+import { AppModule } from "./app.module.js";
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  app.setGlobalPrefix('api');
-  app.enableCors({ origin: process.env.FRONTEND_URL ?? 'http://localhost:4200' });
-  await app.listen(Number(process.env.PORT ?? 3000));
+
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      transform: true,
+    }),
+  );
+  // Swagger configuration
+  const config = new DocumentBuilder()
+    .setTitle("DafCraft API")
+    .setDescription("API documentation for DafCraft Event Management System")
+    .setVersion("1.0")
+    .build();
+
+  // Generate API documentation
+  const document = SwaggerModule.createDocument(app, config);
+
+  // Make Swagger UI available
+  SwaggerModule.setup("api-docs", app, document);
+
+  await app.listen(process.env.PORT ?? 3001);
 }
-await bootstrap();
+
+bootstrap();
