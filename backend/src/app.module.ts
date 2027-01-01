@@ -1,29 +1,30 @@
-import { Module } from '@nestjs/common';
-import { ConfigModule, ConfigService } from '@nestjs/config';
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { AppController } from './app.controller.js';
-import { AppService } from './app.service.js';
-import { Event } from './events/event.entity.js';
-import { Registration } from './registrations/registration.entity.js';
-import { User } from './users/user.entity.js';
+import { Module } from "@nestjs/common";
+import { ConfigModule, ConfigService } from "@nestjs/config";
+import { MongooseModule } from "@nestjs/mongoose";
+
+import { AppController } from "./app.controller.js";
+import { AppService } from "./app.service.js";
+import { AddDelegatesModule } from './add-delegates/add-delegates.module.js';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true }),
-    TypeOrmModule.forRootAsync({
+    // Load environment variables globally
+    ConfigModule.forRoot({
+      isGlobal: true,
+    }),
+
+    // Connect to MongoDB Atlas
+    MongooseModule.forRootAsync({
+      imports: [ConfigModule],
       inject: [ConfigService],
-      useFactory: (config: ConfigService) => ({
-        type: 'mysql' as const,
-        host: config.getOrThrow<string>('DB_HOST'),
-        port: Number(config.get('DB_PORT', 3306)),
-        username: config.getOrThrow<string>('DB_USER'),
-        password: config.getOrThrow<string>('DB_PASSWORD'),
-        database: config.getOrThrow<string>('DB_NAME'),
-        entities: [User, Event, Registration],
-        synchronize: false,
+      useFactory: (configService: ConfigService) => ({
+        uri: configService.get<string>("MONGO_URI"),
       }),
     }),
+
+    AddDelegatesModule,
   ],
+
   controllers: [AppController],
   providers: [AppService],
 })

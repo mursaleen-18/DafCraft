@@ -16,11 +16,11 @@ describe('AppController (e2e)', () => {
     await app.init();
   });
 
-  it('/api/health (GET)', () => {
+  it('/ (GET)', () => {
     return request(app.getHttpServer())
-      .get('/api/health')
+      .get('/')
       .expect(200)
-      .expect({ status: 'ok' });
+      .expect('Hello World!');
   });
 
   afterEach(async () => {
